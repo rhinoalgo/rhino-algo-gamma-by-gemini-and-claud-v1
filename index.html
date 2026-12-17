@@ -23,6 +23,14 @@ button,select{font:inherit;cursor:pointer}
 .tag{border:1px solid;padding:0 5px;font-size:9px;white-space:nowrap}
 .live{color:#fff;background:var(--r);border-color:var(--r)}
 #clk{margin-left:auto;font-size:15px;color:#fff}
+
+.verdict-bar{display:grid;grid-template-columns:1fr;gap:6px;padding:6px 6px 0}
+@media(min-width:1000px){.verdict-bar{grid-template-columns:1fr 1.3fr 1.3fr}}
+.vcard{background:#070d16;border:1px solid var(--ln);padding:7px 10px;display:flex;flex-direction:column;gap:2px}
+.vcard .k{font-size:9.5px;color:var(--dm);letter-spacing:.06em}
+.vcard .v{font-size:14px;color:#fff;font-weight:700}
+.vcard .sub{font-size:10px;color:var(--tx)}
+
 .grid{display:grid;gap:6px;padding:6px;grid-template-columns:repeat(12,1fr)}
 .p{background:var(--pn);border:1px solid var(--ln);display:flex;flex-direction:column;min-height:0;grid-column:span 12;height:var(--h,230px)}
 .ph{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 8px;border-bottom:1px solid var(--ln);font-size:10px;letter-spacing:.06em;white-space:nowrap;overflow:hidden}
@@ -62,7 +70,7 @@ td:first-child,th:first-child{text-align:left}th{color:var(--dm);font-size:10px}
 .wcard b{color:#fff;font-weight:400}
 .wstrong{color:var(--g)}.wweak{color:var(--r)}.wflat{color:var(--dm)}
 .vc-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
-.vc-row select{background:#02050a;border:1px solid var(--ln);color:var(--tx);padding:3px 6px;font-size:10px;max-width:170px}
+.vc-row select{background:#02050a;border:1px solid var(--ln);color:var(--tx);padding:3px 6px;font-size:10px;max-width:180px}
 .vc-script{padding:6px 8px;border:1px solid var(--ln);background:#040810;color:var(--tx);font-size:10.5px;min-height:60px;max-height:92px;overflow:auto}
 .foot{position:fixed;left:0;right:0;bottom:0;background:var(--pn);border-top:1px solid var(--ln);padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));overflow:hidden;white-space:nowrap;color:var(--g);z-index:5}
 .foot div{display:inline-block;padding-left:100%;animation:mq 60s linear infinite}
@@ -83,6 +91,25 @@ td:first-child,th:first-child{text-align:left}th{color:var(--dm);font-size:10px}
   <span class="tag live" id="lv">● SIMULATED</span><span class="tag" style="color:var(--a)">PAPER · SIM</span><button id="lk" type="button">LINK</button>
   <div id="clk"></div>
 </header>
+
+<section class="verdict-bar" aria-label="Live Stream Verdict">
+  <div class="vcard" id="vc-now">
+    <span class="k">1. CURRENT MARKET STATUS</span>
+    <span class="v" id="v-now-title">LOADING…</span>
+    <span class="sub" id="v-now-sub">Checking regime, day move &amp; order flow</span>
+  </div>
+  <div class="vcard" id="vc-where">
+    <span class="k">2. WHERE ACTION &amp; BLAST ZONE IS</span>
+    <span class="v" id="v-where-title">—</span>
+    <span class="sub" id="v-where-sub">Key strike, CE/PE premium &amp; flip/wall distance</span>
+  </div>
+  <div class="vcard" id="vc-when">
+    <span class="k">3. WHEN BIG MOVE / BLAST CAN HAPPEN</span>
+    <span class="v" id="v-when-title">—</span>
+    <span class="sub" id="v-when-sub">Ignition watch vs. active expansion</span>
+  </div>
+</section>
+
 <div id="dr" hidden>
   <label>Access token<input id="tk" type="password" autocomplete="off" placeholder="Upstox access token"></label>
   <label>Expiry (blank = nearest)<input id="ex" type="date"></label>
@@ -128,10 +155,10 @@ td:first-child,th:first-child{text-align:left}th{color:var(--dm);font-size:10px}
           <option value="30000">Every 30s</option>
           <option value="40000">Every 40s</option>
         </select>
-        <select id="vv" title="Natural Voice"></select>
+        <select id="vv" title="Telugu / Natural Voice"></select>
         <select id="vlang" title="Commentary Language">
+          <option value="te" selected>TE Commentary</option>
           <option value="en">EN Commentary</option>
-          <option value="te">TE Commentary</option>
         </select>
       </div>
       <div class="vc-script" id="vscript">Waiting for session baseline &amp; market commentary…</div>
@@ -159,7 +186,7 @@ function mk(n,c,sd){const r=rng(sd),atm=Math.round(c.s/c.st)*c.st,rows=[];
 const MS={};Object.keys(CF).forEach((n,i)=>MS[n]=mk(n,CF[n],11+i*7));
 let A=MS.NIFTY,X={},PV={},S={n:0,h:0},SH=[],VR=[],TP=[],mcP=[],activeTF=1;
 let blastState={active:false,side:null,strike:null,startPrem:null,lastPhase:"IDLE"};
-let recentLines=[];
+let memoryLedger={lastSpot:null,lastCw:null,lastPw:null,lastGexSign:null,lastPhase:null,turn:0};
 
 const gam=(s,K,iv)=>{const sd=iv*Math.sqrt(T),d=(Math.log(s/K)+.5*sd*sd)/sd;return Math.exp(-.5*d*d)/2.5066/(s*sd)};
 const ivf=(K,s,b)=>{const k=Math.log(K/s);return b+1.4*k*k-.35*k};
@@ -172,7 +199,6 @@ function getPrem(m,r){return{ce:r.lc!=null?Number(r.lc):opx(m,r,true),pe:r.lp!=n
 const hms=()=>new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Kolkata"});
 function log(tag,msg,c){const e=$("lg"),d=document.createElement("div");d.innerHTML='<span class="d">'+hms()+'</span> <span class="'+c+'">'+tag.padEnd(6," ")+'</span> '+msg;e.appendChild(d);while(e.children.length>80)e.removeChild(e.firstChild);e.scrollTop=e.scrollHeight}
 
-/* Session Baseline & OI Wall Shift / Strength (1m / 5m / 15m) */
 function makeSnap(m){
   const oiMap={};let cSum=0,pSum=0;
   m.rows.forEach(r=>{oiMap[r.K]={co:r.co,po:r.po};cSum+=r.co;pSum+=r.po});
@@ -225,113 +251,201 @@ document.querySelectorAll(".tfbtn").forEach(b=>{b.onclick=()=>{
   insights();
 }});
 
-/* Gamma Blast Detector & Anti-Repetition YT Live Voice Anchor */
-function pickNonRepeating(candidates){
-  const fresh=candidates.filter(line=>!recentLines.includes(line));
-  const pool=fresh.length?fresh:candidates;
-  const chosen=pool[Math.floor(Math.random()*pool.length)];
-  recentLines.push(chosen);
-  if(recentLines.length>6)recentLines.shift();
-  return chosen;
-}
-function updateBlastState(){
+function evalBlast(){
   const m=A;
   const atmIdx=m.rows.reduce((b,r,i)=>Math.abs(r.K-m.spot)<Math.abs(m.rows[b].K-m.spot)?i:b,0);
   const atm=m.rows[atmIdx],pr=getPrem(m,atm);
+  const pos=X.tot>=0;
   const negGex=X.tot<-60;
+  const flipDist=X.flip?Math.round(m.spot-X.flip):null;
   const nearFlip=X.flip?Math.abs(m.spot-X.flip)/m.spot<0.0035:false;
   const highLam=m.lam>=1.45;
   const strongFlow=Math.abs(X.imb)>=0.22;
+  const w=wallReport(m,activeTF)||{cwShift:"HELD "+X.cw,pwShift:"HELD "+X.pw,cwStatus:"STEADY",pwStatus:"STEADY",dSpot:0};
 
+  let phase="NORMAL";
   if(negGex&&highLam&&strongFlow&&!blastState.active){
     const isCE=X.imb>=0;
     const nowPrem=isCE?pr.ce:pr.pe;
     blastState={active:true,side:isCE?"CE":"PE",strike:atm.K,startPrem:nowPrem,lastPhase:"STARTED"};
     log("BLAST",m.n+" "+atm.K+(isCE?"CE":"PE")+" blast started around ₹"+nowPrem.toFixed(1),"g");
-    return{phase:"STARTED",atm,pr,nowPrem};
-  }
-  if(blastState.active&&(!negGex||m.lam<0.95)){
-    const exitPrem=blastState.side==="CE"?pr.ce:pr.pe;
-    const prev=Object.assign({},blastState,{exitPrem});
+    phase="STARTED";
+  }else if(blastState.active&&(!negGex||m.lam<0.95)){
     blastState={active:false,side:null,strike:null,startPrem:null,lastPhase:"COOLED"};
-    return{phase:"COOLED",atm,pr,prev};
+    phase="COOLED";
+  }else if(blastState.active){
+    phase="ACTIVE";
+  }else if((negGex||nearFlip)&&(m.lam>=1.1||strongFlow)){
+    phase="PRE_BLAST";
   }
-  if(blastState.active){
-    const curPrem=blastState.side==="CE"?pr.ce:pr.pe;
-    return{phase:"ACTIVE",atm,pr,curPrem};
-  }
-  if((negGex||nearFlip)&&(m.lam>=1.1||strongFlow)){
-    return{phase:"PRE_BLAST",atm,pr,nearFlip,highLam,strongFlow};
-  }
-  return{phase:"NORMAL",atm,pr};
-}
-function buildCommentary(){
-  const m=A,st=updateBlastState();
-  const w=wallReport(m,activeTF)||{cwShift:"HELD "+X.cw,pwShift:"HELD "+X.pw,cwStatus:"STEADY",pwStatus:"STEADY",dSpot:0};
-  const spotStr=fm(Math.round(m.spot));
-  const te=$("vlang")&&$("vlang").value==="te";
 
-  if(st.phase==="STARTED"){
-    const pStr=st.nowPrem.toFixed(1);
-    return pickNonRepeating(te?[
-      "అలర్ట్ వ్యూయర్స్! "+m.n+" లో గామా బ్లాస్ట్ మొదలైంది. "+st.strike+" "+st.side+" ప్రీమియం సుమారు "+pStr+" రూపాయల దగ్గర కదులుతోంది. మొమెంటం వేగంగా ఉంది, రిస్క్ మేనేజ్ చేస్తూ ట్రైల్ చేయండి.",
-      m.n+" స్పాట్ "+spotStr+" వద్ద బ్రేక్ అవుట్ మొమెంటం కనిపిస్తోంది. "+st.strike+" "+st.side+" సుమారు "+pStr+" వద్ద యాక్టివ్ అయింది — పెద్ద కదలిక వచ్చే ఛాన్స్ ఉంది, జాగ్రత్తగా ఫాలో అవ్వండి."
-    ]:[
-      "Gamma blast just kicked off on "+m.n+" "+st.strike+" "+st.side+" from around "+pStr+" rupees. Momentum is firing up—let's see if follow-through holds and manage risk smartly.",
-      "Heads up stream—"+m.n+" just triggered a gamma blast move. "+st.strike+" "+st.side+" is moving off "+pStr+" with tick speed picking up. Watch volume and trail stops carefully."
-    ]);
+  let nowTitle=pos?"PINNED / RANGE":"EXPANSION RISK",nowCol=pos?"var(--g)":"var(--r)";
+  if(phase==="STARTED"||phase==="ACTIVE"){nowTitle="MOMENTUM BURST";nowCol="var(--g)";}
+  else if(phase==="PRE_BLAST"){nowTitle="PRESSURE COILING";nowCol="var(--a)";}
+  const dayMove=(w.dSpot>=0?"+":"−")+Math.abs(Math.round(w.dSpot))+" pts from open";
+  const nowSub=dayMove+" · "+(pos?"Dealers fade swings":"Dealers amplify swings")+" · Flow "+(X.imb>=0?"Calls":"Puts");
+
+  const activeStrike=blastState.active?blastState.strike:atm.K;
+  const activeSide=blastState.active?blastState.side:(X.imb>=0?"CE":"PE");
+  const activePrem=activeSide==="CE"?pr.ce:pr.pe;
+  const whereTitle=m.n+" "+fm(Math.round(m.spot))+" · "+activeStrike+" "+activeSide+" ₹"+activePrem.toFixed(1);
+  const flipNote=flipDist===null?"Flip N/A":(flipDist>=0?flipDist+" pts above Flip":Math.abs(flipDist)+" pts below Flip");
+  const whereSub="Put Wall "+X.pw+" ("+w.pwStatus+") · Call Wall "+X.cw+" ("+w.cwStatus+") · "+flipNote;
+
+  let whenTitle="WAIT / RANGE BOUND",whenCol="var(--dm)",whenSub="Tick pace λ="+m.lam.toFixed(2)+" — wait for wall break or flip test";
+  if(phase==="STARTED"){
+    whenTitle="BLAST JUST STARTED";whenCol="var(--g)";
+    whenSub=activeStrike+" "+activeSide+" kicked off near ₹"+blastState.startPrem.toFixed(1)+" · λ="+m.lam.toFixed(2);
+  }else if(phase==="ACTIVE"){
+    const diff=activePrem-blastState.startPrem;
+    whenTitle="BLAST IN PROGRESS";whenCol="var(--g)";
+    whenSub=activeStrike+" "+activeSide+" "+(diff>=0?"+":"")+diff.toFixed(1)+" from ₹"+blastState.startPrem.toFixed(1)+" · trail smart";
+  }else if(phase==="PRE_BLAST"){
+    whenTitle="BLAST ABOUT TO HAPPEN";whenCol="var(--a)";
+    whenSub="Neg GEX / Flip tension + λ="+m.lam.toFixed(2)+" — watch for breakout/breakdown";
+  }else if(phase==="COOLED"){
+    whenTitle="BURST COOLED OFF";whenCol="var(--c)";
+    whenSub="Momentum slowed — let new structure form between "+X.pw+" and "+X.cw;
   }
-  if(st.phase==="ACTIVE"){
-    const diff=st.curPrem-st.startPrem;
-    const dirWord=diff>=0?"up "+diff.toFixed(1)+" points from "+st.startPrem.toFixed(1):"at "+st.curPrem.toFixed(1)+" from "+st.startPrem.toFixed(1);
-    return pickNonRepeating(te?[
-      m.n+" లో మొమెంటం కొనసాగుతోంది. "+st.strike+" "+st.side+" ప్రీమియం "+st.startPrem.toFixed(1)+" నుండి ఇప్పుడు "+st.curPrem.toFixed(1)+" వద్ద ఉంది. కాల్ వాల్ "+X.cw+", పుట్ వాల్ "+X.pw+".",
-      "స్పాట్ "+spotStr+" దగ్గర కదలిక యాక్టివ్‌గా ఉంది. "+st.strike+" "+st.side+" "+st.startPrem.toFixed(1)+" లెవెల్ నుండి "+st.curPrem.toFixed(1)+" కి వచ్చింది — ఎమోషనల్ కాకుండా లెవెల్స్ చూడండి."
-    ]:[
-      "Momentum burst still active on "+m.n+"—"+st.strike+" "+st.side+" is "+dirWord+". Keep an eye on call wall "+X.cw+" and put wall "+X.pw+" for reaction zones.",
-      m.n+" spot at "+spotStr+" is holding expansion mode. "+st.strike+" "+st.side+" started near "+st.startPrem.toFixed(1)+" and is now "+st.curPrem.toFixed(1)+"—don't chase blind spikes, let price come to your plan."
-    ]);
-  }
-  if(st.phase==="PRE_BLAST"){
-    return pickNonRepeating(te?[
-      "జాగ్రత్తగా గమనించండి, "+m.n+" లో గామా బ్లాస్ట్ వచ్చే సూచనలు కనిపిస్తున్నాయి. స్పాట్ "+spotStr+", పుట్ వాల్ "+X.pw+", కాల్ వాల్ "+X.cw+". బ్రేక్ అవుట్ కోసం రెడీగా ఉండండి.",
-      m.n+" ఇప్పుడు ప్రెషర్ బిల్డప్ జోన్‌లో ఉంది. "+activeTF+" నిమిషాల్లో కాల్ వాల్ "+w.cwStatus.toLowerCase()+", పుట్ వాల్ "+w.pwStatus.toLowerCase()+" ఉంది — పెద్ద మూవ్ దగ్గర పడుతోంది."
-    ]:[
-      "Watch closely—"+m.n+" looks like a gamma blast is coiling up. Spot is at "+spotStr+" with negative gamma pressure; a sharp move could trigger if walls give way.",
-      "Tension building on "+m.n+" around "+spotStr+". Over "+activeTF+"m, call wall is "+w.cwStatus.toLowerCase()+" and put wall is "+w.pwStatus.toLowerCase()+". Stay alert for a momentum burst."
-    ]);
-  }
-  if(st.phase==="COOLED"){
-    return pickNonRepeating(te?[
-      m.n+" లో వేగవంతమైన కదలిక కొంత శాంతించింది. ATM "+st.atm.K+" కాల్ "+st.pr.ce.toFixed(1)+", పుట్ "+st.pr.pe.toFixed(1)+" వద్ద ఉన్నాయి.",
-      "మొమెంటం కొంత కూల్ అయింది. ఇప్పుడు పుట్ వాల్ "+X.pw+" మరియు కాల్ వాల్ "+X.cw+" మధ్య కన్సాలిడేషన్ గమనించాలి."
-    ]:[
-      "The fast burst on "+m.n+" is cooling off for now. ATM "+st.atm.K+" CE is around "+st.pr.ce.toFixed(1)+" and PE around "+st.pr.pe.toFixed(1)+".",
-      "Pace has eased up on "+m.n+"—watch how price behaves between put wall "+X.pw+" and call wall "+X.cw+" before taking fresh trades."
-    ]);
-  }
-  return pickNonRepeating(te?[
-    m.n+" "+spotStr+" వద్ద ట్రేడ్ అవుతోంది. పుట్ వాల్ "+X.pw+" దగ్గర సపోర్ట్, కాల్ వాల్ "+X.cw+" దగ్గర రెసిస్టెన్స్ గమనించండి. ATM "+st.atm.K+" CE "+st.pr.ce.toFixed(1)+", PE "+st.pr.pe.toFixed(1)+".",
-    activeTF+" నిమిషాల డేటా ప్రకారం "+m.n+" లో కాల్ వాల్ "+w.cwShift+" ("+w.cwStatus+") మరియు పుట్ వాల్ "+w.pwShift+" ("+w.pwStatus+") ఉన్నాయి."
-  ]:[
-    m.n+" hovering near "+spotStr+" with put wall at "+X.pw+" and call wall at "+X.cw+". ATM "+st.atm.K+" premiums are CE "+st.pr.ce.toFixed(1)+" and PE "+st.pr.pe.toFixed(1)+".",
-    "On the "+activeTF+"-minute view for "+m.n+", call wall is "+w.cwShift+" ("+w.cwStatus.toLowerCase()+") while put wall is "+w.pwShift+" ("+w.pwStatus.toLowerCase()+")."
-  ]);
+
+  $("v-now-title").textContent=nowTitle;$("v-now-title").style.color=nowCol;$("v-now-sub").textContent=nowSub;
+  $("v-where-title").textContent=whereTitle;$("v-where-sub").textContent=whereSub;
+  $("v-when-title").textContent=whenTitle;$("v-when-title").style.color=whenCol;$("v-when-sub").textContent=whenSub;
+
+  return{phase,atm,pr,w,activeStrike,activeSide,activePrem,nowTitle,whenTitle};
 }
 
-let autoAnchor=true,anchorTimer=null,lastCue="";
+function scoreTeluguVoice(v){
+  const lang=(v.lang||"").toLowerCase();
+  const name=(v.name||"").toLowerCase();
+  if(/en-us|en-gb|american|british|uk|united states|united kingdom|australian|en-au/.test(lang+" "+name)){
+    return -999;
+  }
+  const isTe=lang.startsWith("te")||name.includes("telugu");
+  if(!isTe)return -500;
+  let score=100;
+  if(/natural|neural|online|google|microsoft|india|te-in/.test(name+" "+lang))score+=50;
+  if(v.localService)score+=10;
+  return score;
+}
+
 function populateVoices(){
   if(!("speechSynthesis"in window))return;
   const voices=speechSynthesis.getVoices()||[],sel=$("vv");
-  if(!voices.length)return;
-  const cur=sel.value;
-  sel.innerHTML=voices.map((v,i)=>{
-    const nat=/natural|neural|google|microsoft|aria|guy|samantha|daniel|te-in|en-in/i.test(v.name+v.lang);
-    return'<option value="'+i+'">'+(nat?"★ ":"")+v.name.slice(0,22)+' ('+v.lang+')</option>';
+  if(!voices.length||!sel)return;
+  const isTeMode=$("vlang")&&$("vlang").value==="te";
+  const ranked=voices
+    .map((v,i)=>({v,i,sc:isTeMode?scoreTeluguVoice(v):(/en-in|natural|neural|google|microsoft/i.test(v.name+v.lang)?80:10)}))
+    .filter(item=>!isTeMode||item.sc>-200);
+  const list=ranked.length?ranked:voices.map((v,i)=>({v,i,sc:0}));
+  const prevIdx=sel.value;
+  sel.innerHTML=list.map(item=>{
+    const tag=/natural|neural|google|microsoft|te-in|en-in/i.test(item.v.name+item.v.lang)?"★ ":"";
+    return'<option value="'+item.i+'">'+tag+item.v.name.slice(0,24)+" ("+item.v.lang+")</option>";
   }).join("");
-  const pref=voices.findIndex(v=>/google.*english|natural|en-in|en-us/i.test(v.name+v.lang));
-  if(cur&&voices[cur])sel.value=cur;else if(pref>=0)sel.value=String(pref);
+  const best=list.slice().sort((a,b)=>b.sc-a.sc)[0];
+  if(prevIdx&&list.some(x=>String(x.i)===String(prevIdx))){
+    sel.value=prevIdx;
+  }else if(best){
+    sel.value=String(best.i);
+  }
 }
+
+function composeDynamicTelugu(st){
+  const m=A;
+  const w=wallReport(m,activeTF)||{cwShift:"HELD "+X.cw,pwShift:"HELD "+X.pw,cwStatus:"STEADY",pwStatus:"STEADY",dSpot:0};
+  const spot=Math.round(m.spot);
+  const dayDelta=Math.round(w.dSpot);
+  const gexCr=Math.round(X.tot);
+  const flipPt=X.flip?Math.round(X.flip):null;
+  const atmK=st.atm.K;
+  const ceP=st.pr.ce.toFixed(1);
+  const peP=st.pr.pe.toFixed(1);
+  const activeP=st.activePrem.toFixed(1);
+  const spotDeltaMoved=memoryLedger.lastSpot!==null?Math.round(m.spot-memoryLedger.lastSpot):0;
+
+  const cwStrText=w.cwStatus==="STRONGER"?"కాల్ వాల్ బలపడుతోంది":(w.cwStatus==="WEAKER"?"కాల్ వాల్ బలహీనపడుతోంది":"కాల్ వాల్ స్థిరంగా ఉంది");
+  const pwStrText=w.pwStatus==="STRONGER"?"పుట్ వాల్ బలపడుతోంది":(w.pwStatus==="WEAKER"?"పుట్ వాల్ బలహీనపడుతోంది":"పుట్ వాల్ స్థిరంగా ఉంది");
+
+  const openings=[
+    m.n+" స్పాట్ ఇప్పుడు "+fm(spot)+" వద్ద ఉంది",
+    "ప్రస్తుతం "+m.n+" "+fm(spot)+" లెవెల్‌లో కదులుతోంది",
+    m.n+" లో స్పాట్ "+fm(spot)+" దగ్గర ట్రేడ్ అవుతోంది"
+  ];
+  const dayContext=[
+    dayDelta>=0?"డే ఓపెన్ కంటే "+dayDelta+" పాయింట్లు పైన ఉంది":"డే ఓపెన్ కంటే "+Math.abs(dayDelta)+" పాయింట్లు కింద ఉంది",
+    spotDeltaMoved!==0?"ఇందాకటి కంటే "+Math.abs(spotDeltaMoved)+" పాయింట్లు "+(spotDeltaMoved>0?"పైకి వెళ్లింది":"కిందకు వచ్చింది"):(gexCr>=0?"డీలర్లు పాజిటివ్ గామాలో ఉండి కదలికలను అదుపు చేస్తున్నారు":"డీలర్లు నెగటివ్ గామాలో ఉన్నందున కదలికలు వేగంగా మారవచ్చు")
+  ];
+  const wallClause=[
+    activeTF+" నిమిషాల్లో "+cwStrText+" ("+X.cw+"), అలాగే "+pwStrText+" ("+X.pw+")",
+    "పుట్ వాల్ "+X.pw+" మరియు కాల్ వాల్ "+X.cw+" మధ్య OI కదలిక గమనిస్తే "+pwStrText.toLowerCase()+", "+cwStrText.toLowerCase()
+  ];
+  const premClause=[
+    "ATM "+atmK+" కాల్ "+ceP+", పుట్ "+peP+" వద్ద ఉన్నాయి",
+    atmK+" స్ట్రైక్ వద్ద CE "+ceP+" మరియు PE "+peP+" ప్రీమియంలు నడుస్తున్నాయి"
+  ];
+
+  let actionClause="";
+  if(st.phase==="STARTED"){
+    actionClause="ఇప్పుడే గామా బ్లాస్ట్ మొదలైన సంకేతం కనిపిస్తోంది — "+st.activeStrike+" "+st.activeSide+" సుమారు "+activeP+" దగ్గర వేగం పుంజుకుంటోంది. తొందరపడకుండా స్టాప్‌లాస్ ట్రైల్ చేస్తూ చూడండి.";
+  }else if(st.phase==="ACTIVE"){
+    const movePts=blastState.startPrem?(st.activePrem-blastState.startPrem).toFixed(1):"0.0";
+    actionClause="మొమెంటం కదలిక కొనసాగుతోంది; "+st.activeStrike+" "+st.activeSide+" "+(blastState.startPrem||0).toFixed(1)+" నుండి "+activeP+" ("+movePts+" తేడా) వద్ద ఉంది. బ్రేక్‌అవుట్ లేదా రిజెక్షన్ లెవెల్స్ జాగ్రత్తగా గమనించండి.";
+  }else if(st.phase==="PRE_BLAST"){
+    const flipHint=flipPt?"ఫ్లిప్ లెవెల్ "+fm(flipPt)+" దగ్గర టెన్షన్ ఉంది,":"";
+    actionClause=flipHint+" టిక్ స్పీడ్ పెరుగుతోంది — పెద్ద కదలిక కోసం ప్రెషర్ బిల్డప్ అవుతోంది, లెవెల్ క్రాస్ అయ్యే వరకు వేచి చూడటం మంచిది.";
+  }else{
+    const flipHint=flipPt?"ఫ్లిప్ "+fm(flipPt)+" కంటే "+(m.spot>=flipPt?"పైన":"కింద")+" ఉంది.":"";
+    actionClause=flipHint+" ఇప్పుడే బ్లైండ్ ఎంట్రీ కాకుండా వాల్స్ దగ్గర ప్రైస్ రియాక్షన్ ఎలా ఉందో గమనించండి.";
+  }
+
+  memoryLedger={
+    lastSpot:m.spot,
+    lastCw:X.cw,
+    lastPw:X.pw,
+    lastGexSign:gexCr>=0,
+    lastPhase:st.phase,
+    turn:memoryLedger.turn+1
+  };
+
+  const t=memoryLedger.turn,pick=arr=>arr[t%arr.length];
+  if(t%2===0){
+    return pick(openings)+", "+pick(dayContext)+". "+pick(wallClause)+". "+pick(premClause)+". "+actionClause;
+  }
+  return pick(wallClause)+". "+pick(openings)+" మరియు "+pick(premClause)+". "+actionClause;
+}
+
+function composeDynamicEnglish(st){
+  const m=A;
+  const w=wallReport(m,activeTF)||{cwShift:"HELD "+X.cw,pwShift:"HELD "+X.pw,cwStatus:"STEADY",pwStatus:"STEADY",dSpot:0};
+  const spot=fm(Math.round(m.spot));
+  const dOpen=Math.round(w.dSpot);
+  const flipPt=X.flip?fm(Math.round(X.flip)):"none";
+  const openLine=dOpen>=0?"up "+dOpen+" points from session start":"down "+Math.abs(dOpen)+" points from session start";
+  const wallLine=activeTF+"m call wall "+X.cw+" is "+w.cwStatus.toLowerCase()+" while put wall "+X.pw+" is "+w.pwStatus.toLowerCase();
+  const premLine="ATM "+st.atm.K+" CE is "+st.pr.ce.toFixed(1)+" and PE is "+st.pr.pe.toFixed(1);
+
+  memoryLedger.turn+=1;
+  if(st.phase==="STARTED"){
+    return m.n+" at "+spot+" ("+openLine+") just triggered a gamma blast move—"+st.activeStrike+" "+st.activeSide+" is moving around "+st.activePrem.toFixed(1)+" with "+wallLine+". Keep position size controlled and trail risk smartly.";
+  }
+  if(st.phase==="ACTIVE"){
+    const diff=(st.activePrem-(blastState.startPrem||st.activePrem)).toFixed(1);
+    return "Momentum is still pushing on "+m.n+" near "+spot+"; "+st.activeStrike+" "+st.activeSide+" moved from "+(blastState.startPrem||st.activePrem).toFixed(1)+" to "+st.activePrem.toFixed(1)+" ("+diff+" pts), with "+wallLine+". Watch for exhaustion near key walls.";
+  }
+  if(st.phase==="PRE_BLAST"){
+    return "Pressure is coiling on "+m.n+" at "+spot+" ("+openLine+") around flip "+flipPt+", and "+wallLine+". "+premLine+"—wait for confirmation rather than guessing direction early.";
+  }
+  return m.n+" at "+spot+" is "+openLine+", with "+wallLine+" and "+premLine+". Stay patient until price shows real commitment past key levels.";
+}
+
+function buildCommentary(){
+  const st=evalBlast();
+  const isTe=$("vlang")&&$("vlang").value==="te";
+  return isTe?composeDynamicTelugu(st):composeDynamicEnglish(st);
+}
+
+let autoAnchor=true,anchorTimer=null,lastCue="";
 if("speechSynthesis"in window){populateVoices();speechSynthesis.onvoiceschanged=populateVoices;}
 function speakAnchor(text,force=false){
   if(!text)return;
@@ -342,11 +456,24 @@ function speakAnchor(text,force=false){
   lastCue=text;
   try{
     speechSynthesis.cancel();
+    populateVoices();
     const u=new SpeechSynthesisUtterance(text);
-    const voices=speechSynthesis.getVoices()||[],idx=parseInt($("vv").value,10);
-    if(voices[idx])u.voice=voices[idx];
-    u.lang=$("vlang").value==="te"?"te-IN":(u.voice&&u.voice.lang)||"en-IN";
-    u.rate=1.02;u.pitch=1.0;
+    const voices=speechSynthesis.getVoices()||[];
+    const isTe=$("vlang")&&$("vlang").value==="te";
+    const idx=parseInt($("vv").value,10);
+    let chosen=Number.isFinite(idx)&&voices[idx]?voices[idx]:null;
+    if(isTe&&(!chosen||scoreTeluguVoice(chosen)<0)){
+      const bestTe=voices.map(v=>({v,sc:scoreTeluguVoice(v)})).sort((a,b)=>b.sc-a.sc)[0];
+      chosen=bestTe&&bestTe.sc>-200?bestTe.v:null;
+    }
+    if(chosen){
+      u.voice=chosen;
+      u.lang=isTe?"te-IN":chosen.lang;
+    }else if(isTe){
+      u.lang="te-IN";
+    }
+    u.rate=isTe?0.98:1.02;
+    u.pitch=1.0;
     $("vstatus").textContent="SPEAKING";$("vstatus").style.color="var(--c)";
     u.onend=u.onerror=()=>{$("vstatus").textContent=autoAnchor?"AUTO ON ("+($("vfreq").value/1000)+"s)":"MUTED";$("vstatus").style.color=autoAnchor?"var(--g)":"var(--dm)"};
     speechSynthesis.speak(u);
@@ -359,6 +486,7 @@ function resetAnchorTimer(){
   if(autoAnchor)$("vstatus").textContent="AUTO ON ("+(ms/1000)+"s)";
 }
 $("vfreq").onchange=resetAnchorTimer;
+$("vlang").onchange=()=>{populateVoices();speakAnchor(buildCommentary(),true)};
 $("vauto").onclick=()=>{
   autoAnchor=!autoAnchor;
   $("vauto").textContent="AUTO ANCHOR: "+(autoAnchor?"ON":"OFF");
@@ -505,10 +633,10 @@ let pre=0,tk=0;
 function frame(t){const th=(t*.0008)%TAU,n=A.rows.length,cur=Math.floor(th/TAU*n)%n;
   while(pre!==cur){pre=(pre+1)%n;scanRow(pre,t)}
   radar(t,th);torus(t,th);requestAnimationFrame(frame)}
-function tick(){step();tk++;const t=performance.now();head();insights();ladder(t);flowDraw();mixDraw();intDraw();mcDraw();chans();riverDraw();
+function tick(){step();tk++;const t=performance.now();head();evalBlast();insights();ladder(t);flowDraw();mixDraw();intDraw();mcDraw();chans();riverDraw();
   $("tpt").innerHTML=TP.join("");if(tk%4===0)matrix();if(tk%6===0)mcGen()}
 /* ui */
-function pick(n){A=MS[n];pre=0;PV={};blastState={active:false,side:null,strike:null,startPrem:null,lastPhase:"IDLE"};an();mcGen();matrix();insights();document.querySelectorAll("#sy button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===n));log("TARGET",n+" locked","c");speakAnchor(buildCommentary(),true)}
+function pick(n){A=MS[n];pre=0;PV={};blastState={active:false,side:null,strike:null,startPrem:null,lastPhase:"IDLE"};an();mcGen();matrix();insights();evalBlast();document.querySelectorAll("#sy button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===n));log("TARGET",n+" locked","c");speakAnchor(buildCommentary(),true)}
 $("sy").innerHTML=Object.keys(MS).map(n=>'<button type="button" data-s="'+n+'" aria-pressed="'+(n==="NIFTY")+'">'+n+'</button>').join("");
 $("sy").onclick=e=>{if(e.target.dataset.s)pick(e.target.dataset.s)};
 $("mt").onclick=e=>{const td=e.target.closest("tr");if(td&&td.firstChild&&td.firstChild.tagName==="TD"){const nm=Object.keys(MS).find(k=>k.slice(0,8)===td.firstChild.textContent);if(nm)pick(nm)}};
@@ -550,8 +678,8 @@ $("go").onclick=load;setInterval(()=>{if($("au").checked&&A.live)load()},5000);
 function newBar(){VR.push([0,0,0,0]);if(VR.length>28)VR.shift()}
 for(let i=0;i<27;i++){newBar();VR[i]=[R()*30,R()*30,R()*30,R()*30]}newBar();setInterval(newBar,2500);
 fit();addEventListener("resize",fit);setTimeout(fit,400);
-an();mcGen();matrix();insights();resetAnchorTimer();for(let i=0;i<30;i++)MS.NIFTY.lamH.push(.6);
-["> breaching option chains","> loading 5 symbols · 25 strikes each","> radar sweep armed · session baseline locked"].forEach((l,i)=>setTimeout(()=>log("BOOT",l,"c"),i*350));
+an();mcGen();matrix();evalBlast();insights();resetAnchorTimer();for(let i=0;i<30;i++)MS.NIFTY.lamH.push(.6);
+["> breaching option chains","> loading 5 symbols · 25 strikes each","> radar sweep armed · verdict strip live"].forEach((l,i)=>setTimeout(()=>log("BOOT",l,"c"),i*350));
 setInterval(tick,250);tick();requestAnimationFrame(frame);
 </script>
 </body>
