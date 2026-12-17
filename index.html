@@ -16,8 +16,8 @@ button,select{font:inherit;cursor:pointer}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 10px;border-bottom:1px solid var(--ln);background:var(--pn)}
 .brand{font-size:15px;color:#fff;letter-spacing:.04em}.brand b{color:var(--g)}.brand i{color:var(--dm);font-style:normal;font-size:10px}
 .syms{display:flex;gap:4px;flex-wrap:wrap}
-.syms button,#lk,.vbtn{background:none;border:1px solid var(--ln);color:var(--dm);padding:3px 8px;font-size:10px}
-.syms button[aria-pressed=true],.vbtn.on{border-color:var(--g);color:var(--g);box-shadow:0 0 8px rgba(45,255,154,.35)}
+.syms button,#lk,.vbtn,.tfbtn{background:none;border:1px solid var(--ln);color:var(--dm);padding:3px 8px;font-size:10px}
+.syms button[aria-pressed=true],.vbtn.on,.tfbtn.on{border-color:var(--g);color:var(--g);box-shadow:0 0 8px rgba(45,255,154,.35)}
 .vbtn.speak{border-color:var(--c);color:var(--c)}
 .hs{color:var(--dm)}.hs b{color:#fff;font-weight:400;margin-right:8px}
 .tag{border:1px solid;padding:0 5px;font-size:9px;white-space:nowrap}
@@ -25,7 +25,7 @@ button,select{font:inherit;cursor:pointer}
 #clk{margin-left:auto;font-size:15px;color:#fff}
 .grid{display:grid;gap:6px;padding:6px;grid-template-columns:repeat(12,1fr)}
 .p{background:var(--pn);border:1px solid var(--ln);display:flex;flex-direction:column;min-height:0;grid-column:span 12;height:var(--h,230px)}
-.ph{display:flex;justify-content:space-between;gap:6px;padding:5px 8px;border-bottom:1px solid var(--ln);font-size:10px;letter-spacing:.06em;white-space:nowrap;overflow:hidden}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 8px;border-bottom:1px solid var(--ln);font-size:10px;letter-spacing:.06em;white-space:nowrap;overflow:hidden}
 .ph b{color:#fff;font-weight:400}.ph span{color:var(--dm);overflow:hidden;text-overflow:ellipsis}
 .pb{flex:1;position:relative;min-height:0;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -55,11 +55,15 @@ td:first-child,th:first-child{text-align:left}th{color:var(--dm);font-size:10px}
 #lg{white-space:pre;padding:6px 8px;line-height:1.5}
 #lg .g{color:var(--g)}#lg .r{color:var(--r)}#lg .a{color:var(--a)}#lg .c{color:var(--c)}#lg .d{color:var(--dm)}
 .ins-box{display:grid;gap:6px;font-size:10.5px;line-height:1.45}
-.ins-pill{display:inline-block;padding:2px 6px;border:1px solid var(--ln);color:var(--c);margin-right:4px;font-size:9.5px}
+.ins-pill{display:inline-block;padding:2px 6px;border:1px solid var(--ln);color:var(--c);margin-right:4px;margin-bottom:3px;font-size:9.5px}
 .ins-alert{padding:6px 8px;border-left:2px solid var(--a);background:rgba(255,176,32,.07);color:#fff}
+.wall-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.wcard{border:1px solid var(--ln);background:#040810;padding:6px 8px;font-size:10px}
+.wcard b{color:#fff;font-weight:400}
+.wstrong{color:var(--g)}.wweak{color:var(--r)}.wflat{color:var(--dm)}
 .vc-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
-.vc-row select{background:#02050a;border:1px solid var(--ln);color:var(--tx);padding:3px 6px;font-size:10px;max-width:190px}
-.vc-script{padding:6px 8px;border:1px solid var(--ln);background:#040810;color:var(--tx);font-size:10.5px;min-height:56px;max-height:84px;overflow:auto}
+.vc-row select{background:#02050a;border:1px solid var(--ln);color:var(--tx);padding:3px 6px;font-size:10px;max-width:170px}
+.vc-script{padding:6px 8px;border:1px solid var(--ln);background:#040810;color:var(--tx);font-size:10.5px;min-height:60px;max-height:92px;overflow:auto}
 .foot{position:fixed;left:0;right:0;bottom:0;background:var(--pn);border-top:1px solid var(--ln);padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));overflow:hidden;white-space:nowrap;color:var(--g);z-index:5}
 .foot div{display:inline-block;padding-left:100%;animation:mq 60s linear infinite}
 @keyframes mq{to{transform:translateX(-100%)}}
@@ -100,21 +104,37 @@ td:first-child,th:first-child{text-align:left}th{color:var(--dm);font-size:10px}
   <section class="p s6" style="--h:262px"><div class="ph"><b>SCORE LADDER &amp; PREMIUMS · CE / PE LTP</b><span class="tag" style="color:var(--a)" id="lt"></span></div><div class="pb" id="lad" style="overflow:auto"></div></section>
   <section class="p s6" style="--h:230px"><div class="ph"><b>ORDER FLOW IMBALANCE · CALL VS PUT VOLUME</b><span id="ft"></span></div><div class="pb"><div class="fl"><canvas id="cf"></canvas></div><div class="fg"><svg id="fg" viewBox="0 0 200 130" style="width:100%"></svg></div></div></section>
 
-  <section class="p s6" style="--h:210px"><div class="ph"><b>GAMMA INSIGHTS</b><span class="tag" style="color:var(--c)" id="gistag">LIVE READ</span></div>
-    <div class="pb pad ins-box" id="gins" style="overflow:auto"></div></section>
-  <section class="p s6" style="--h:210px"><div class="ph"><b>YT LIVE STREAM · VOICE ANCHOR</b><span class="tag" style="color:var(--g)" id="vstatus">READY</span></div>
+  <section class="p s6" style="--h:248px">
+    <div class="ph"><b>GAMMA INSIGHTS · DAY BASELINE &amp; OI WALL SHIFT</b>
+      <span style="display:flex;gap:4px;align-items:center">
+        <button class="tfbtn on" data-tf="1" type="button">1M</button>
+        <button class="tfbtn" data-tf="5" type="button">5M</button>
+        <button class="tfbtn" data-tf="15" type="button">15M</button>
+        <span class="tag" style="color:var(--c)" id="gistag">LIVE READ</span>
+      </span>
+    </div>
+    <div class="pb pad ins-box" id="gins" style="overflow:auto"></div>
+  </section>
+
+  <section class="p s6" style="--h:248px"><div class="ph"><b>YT LIVE STREAM · VOICE ANCHOR</b><span class="tag" style="color:var(--g)" id="vstatus">AUTO ON</span></div>
     <div class="pb pad" style="overflow:auto">
       <div class="vc-row">
         <button id="vauto" class="vbtn on" type="button">AUTO ANCHOR: ON</button>
         <button id="vspeak" class="vbtn speak" type="button">SPEAK NOW</button>
         <button id="vstop" class="vbtn" type="button">MUTE</button>
+        <select id="vfreq" title="Auto Speak Frequency">
+          <option value="15000">Every 15s</option>
+          <option value="20000" selected>Every 20s</option>
+          <option value="30000">Every 30s</option>
+          <option value="40000">Every 40s</option>
+        </select>
         <select id="vv" title="Natural Voice"></select>
         <select id="vlang" title="Commentary Language">
           <option value="en">EN Commentary</option>
           <option value="te">TE Commentary</option>
         </select>
       </div>
-      <div class="vc-script" id="vscript">Waiting for market or signal commentary…</div>
+      <div class="vc-script" id="vscript">Waiting for session baseline &amp; market commentary…</div>
     </div></section>
 
   <section class="p s3"><div class="ph"><b>GAMMA MATRIX</b><span>SYMBOL × SPOT MOVE</span></div><div class="pb" style="overflow:auto"><table id="mt"></table></div></section>
@@ -135,9 +155,9 @@ const CF={NIFTY:{s:25950,st:50,lot:65,iv:.13,k:"NSE_INDEX|Nifty 50"},BANKNIFTY:{
 function mk(n,c,sd){const r=rng(sd),atm=Math.round(c.s/c.st)*c.st,rows=[];
   for(let i=-N;i<=N;i++){const co=22000*(Math.exp(-Math.pow(i-4,2)/14)+.45*Math.exp(-Math.pow(i+1,2)/40)+.25*r()),po=22000*(Math.exp(-Math.pow(i+5,2)/14)+.45*Math.exp(-Math.pow(i-1,2)/40)+.25*r());
     rows.push({K:atm+i*c.st,co,po,vc:co*.25*r(),vp:po*.25*r(),sc:50,hs:[],act:1,t:-9e9,sn:r()})}
-  return{n,c,spot:c.s,rows,lam:.6,lamH:[],live:false}}
+  return{n,c,spot:c.s,rows,lam:.6,lamH:[],live:false,base:null,hist:[]}}
 const MS={};Object.keys(CF).forEach((n,i)=>MS[n]=mk(n,CF[n],11+i*7));
-let A=MS.NIFTY,X={},PV={},S={n:0,h:0},SH=[],VR=[],TP=[],mcP=[];
+let A=MS.NIFTY,X={},PV={},S={n:0,h:0},SH=[],VR=[],TP=[],mcP=[],activeTF=1;
 const gam=(s,K,iv)=>{const sd=iv*Math.sqrt(T),d=(Math.log(s/K)+.5*sd*sd)/sd;return Math.exp(-.5*d*d)/2.5066/(s*sd)};
 const ivf=(K,s,b)=>{const k=Math.log(K/s);return b+1.4*k*k-.35*k};
 const N2=x=>{const t=1/(1+.2316419*Math.abs(x)),p=.3989423*Math.exp(-x*x/2)*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
@@ -149,8 +169,62 @@ function getPrem(m,r){return{ce:r.lc!=null?Number(r.lc):opx(m,r,true),pe:r.lp!=n
 const hms=()=>new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Kolkata"});
 function log(tag,msg,c){const e=$("lg"),d=document.createElement("div");d.innerHTML='<span class="d">'+hms()+'</span> <span class="'+c+'">'+tag.padEnd(6," ")+'</span> '+msg;e.appendChild(d);while(e.children.length>80)e.removeChild(e.firstChild);e.scrollTop=e.scrollHeight}
 
+/* Session Baseline & Historical Rolling Snapshots (1m / 5m / 15m) */
+function makeSnap(m){
+  const oiMap={};let cSum=0,pSum=0;
+  m.rows.forEach(r=>{oiMap[r.K]={co:r.co,po:r.po};cSum+=r.co;pSum+=r.po});
+  const g=m.rows.map(r=>rg(m,r,m.spot));
+  let ci=0,pi=0;g.forEach((x,i)=>{if(x[0]>g[ci][0])ci=i;if(x[1]<g[pi][1])pi=i});
+  return{t:Date.now(),spot:m.spot,tot:g.reduce((s,x)=>s+x[0]+x[1],0),cw:m.rows[ci].K,pw:m.rows[pi].K,cSum,pSum,oiMap};
+}
+function recordSnap(m){
+  const sn=makeSnap(m);
+  if(!m.base)m.base=sn;
+  const last=m.hist[m.hist.length-1];
+  if(!last||sn.t-last.t>=5000){
+    m.hist.push(sn);
+    const cutoff=sn.t-20*60*1000;
+    while(m.hist.length>2&&m.hist[0].t<cutoff)m.hist.shift();
+  }
+}
+function getRefSnap(m,mins){
+  if(!m.hist.length)return m.base;
+  const target=Date.now()-mins*60*1000;
+  for(let i=m.hist.length-1;i>=0;i--){
+    if(m.hist[i].t<=target)return m.hist[i];
+  }
+  return m.hist[0]||m.base;
+}
+function wallReport(m,tfMins){
+  const ref=getRefSnap(m,tfMins),base=m.base||ref;
+  if(!ref)return null;
+  const cwNow=X.cw,pwNow=X.pw;
+  const cwRef=(ref.oiMap[cwNow]&&ref.oiMap[cwNow].co)||0;
+  const pwRef=(ref.oiMap[pwNow]&&ref.oiMap[pwNow].po)||0;
+  const cwRow=m.rows.find(r=>r.K===cwNow)||{co:0};
+  const pwRow=m.rows.find(r=>r.K===pwNow)||{po:0};
+  const dCW=cwRow.co-cwRef,dPW=pwRow.po-pwRef;
+  const pctCW=cwRef?(dCW/cwRef)*100:0,pctPW=pwRef?(dPW/pwRef)*100:0;
+  const cwStatus=pctCW>1?"STRONGER":(pctCW<-1?"WEAKER":"STEADY");
+  const pwStatus=pctPW>1?"STRONGER":(pctPW<-1?"WEAKER":"STEADY");
+  const cwShift=cwNow!==ref.cw?ref.cw+" → "+cwNow:"HELD "+cwNow;
+  const pwShift=pwNow!==ref.pw?ref.pw+" → "+pwNow:"HELD "+pwNow;
+  return{
+    tfMins,dSpot:m.spot-base.spot,dGex:X.tot-base.tot,
+    dCW,pctCW,cwStatus,cwShift,
+    dPW,pctPW,pwStatus,pwShift,
+    baseTime:new Date(base.t).toLocaleTimeString("en-GB",{timeZone:"Asia/Kolkata"})
+  };
+}
+
+document.querySelectorAll(".tfbtn").forEach(b=>b.onclick=()=>{
+  activeTF=parseInt(b.dataset.tf,10);
+  document.querySelectorAll(".tfbtn").forEach(x=>x.classList.toggle("on",x===b));
+  insights();
+});
+
 /* YT Live Voice Anchor */
-let autoAnchor=true,lastSpokenAt=0,lastCue="";
+let autoAnchor=true,anchorTimer=null,lastCue="";
 function populateVoices(){
   if(!("speechSynthesis"in window))return;
   const voices=speechSynthesis.getVoices()||[],sel=$("vv");
@@ -158,7 +232,7 @@ function populateVoices(){
   const cur=sel.value;
   sel.innerHTML=voices.map((v,i)=>{
     const nat=/natural|neural|google|microsoft|aria|guy|samantha|daniel|te-in|en-in/i.test(v.name+v.lang);
-    return'<option value="'+i+'">'+(nat?"★ ":"")+v.name.slice(0,26)+' ('+v.lang+')</option>';
+    return'<option value="'+i+'">'+(nat?"★ ":"")+v.name.slice(0,22)+' ('+v.lang+')</option>';
   }).join("");
   const pref=voices.findIndex(v=>/google.*english|natural|en-in|en-us/i.test(v.name+v.lang));
   if(cur&&voices[cur])sel.value=cur;else if(pref>=0)sel.value=String(pref);
@@ -168,27 +242,33 @@ function speakAnchor(text,force=false){
   if(!text)return;
   $("vscript").textContent=text;
   if(!("speechSynthesis"in window))return;
-  const now=Date.now();
-  if(!force&&(!autoAnchor||now-lastSpokenAt<12000))return;
+  if(!force&&!autoAnchor)return;
   if(!force&&text===lastCue)return;
-  lastSpokenAt=now;lastCue=text;
+  lastCue=text;
   try{
     speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(text);
     const voices=speechSynthesis.getVoices()||[],idx=parseInt($("vv").value,10);
     if(voices[idx])u.voice=voices[idx];
     u.lang=$("vlang").value==="te"?"te-IN":(u.voice&&u.voice.lang)||"en-IN";
-    u.rate=1.03;u.pitch=1.0;
+    u.rate=1.02;u.pitch=1.0;
     $("vstatus").textContent="SPEAKING";$("vstatus").style.color="var(--c)";
-    u.onend=u.onerror=()=>{$("vstatus").textContent=autoAnchor?"AUTO ON":"MUTED";$("vstatus").style.color=autoAnchor?"var(--g)":"var(--dm)"};
+    u.onend=u.onerror=()=>{$("vstatus").textContent=autoAnchor?"AUTO ON ("+($("vfreq").value/1000)+"s)":"MUTED";$("vstatus").style.color=autoAnchor?"var(--g)":"var(--dm)"};
     speechSynthesis.speak(u);
   }catch(_){}
 }
+function resetAnchorTimer(){
+  if(anchorTimer)clearInterval(anchorTimer);
+  const ms=parseInt($("vfreq").value,10)||20000;
+  anchorTimer=setInterval(()=>{if(autoAnchor)speakAnchor(buildCommentary(true),true)},ms);
+  if(autoAnchor)$("vstatus").textContent="AUTO ON ("+(ms/1000)+"s)";
+}
+$("vfreq").onchange=resetAnchorTimer;
 $("vauto").onclick=()=>{
   autoAnchor=!autoAnchor;
   $("vauto").textContent="AUTO ANCHOR: "+(autoAnchor?"ON":"OFF");
   $("vauto").classList.toggle("on",autoAnchor);
-  $("vstatus").textContent=autoAnchor?"AUTO ON":"MUTED";
+  $("vstatus").textContent=autoAnchor?"AUTO ON ("+($("vfreq").value/1000)+"s)":"MUTED";
   $("vstatus").style.color=autoAnchor?"var(--g)":"var(--dm)";
 };
 $("vstop").onclick=()=>{
@@ -198,23 +278,22 @@ $("vstop").onclick=()=>{
 };
 $("vspeak").onclick=()=>speakAnchor(buildCommentary(true),true);
 
-function buildCommentary(detailed=false){
-  const m=A,atmIdx=m.rows.reduce((b,r,i)=>Math.abs(r.K-m.spot)<Math.abs(m.rows[b].K-m.spot)?i:b,0);
-  const atmRow=m.rows[atmIdx],pr=getPrem(m,atmRow);
-  const pos=X.tot>=0,flipTxt=X.flip?fm(Math.round(X.flip)):"none";
-  const top=m.rows.map((r,i)=>[r,i]).sort((a,b)=>b[0].sc-a[0].sc)[0];
-  const topPrem=top?getPrem(m,top[0]):pr;
+function buildCommentary(){
+  const m=A,w=wallReport(m,activeTF);
+  const atmIdx=m.rows.reduce((b,r,i)=>Math.abs(r.K-m.spot)<Math.abs(m.rows[b].K-m.spot)?i:b,0);
+  const pr=getPrem(m,m.rows[atmIdx]),pos=X.tot>=0;
   if($("vlang").value==="te"){
-    return m.n+" స్పాట్ "+fm(Math.round(m.spot))+" వద్ద ఉంది. నెట్ గామా "+fm(Math.round(X.tot))+" కోట్లు, "
-      +(pos?"లాంగ్ గామా రేంజ్‌":"షార్ట్ గామా, వేగంగా కదిలే అవకాశం ఉంది")+". "
-      +"ATM "+atmRow.K+" కాల్ ప్రీమియం "+pr.ce.toFixed(1)+", పుట్ ప్రీమియం "+pr.pe.toFixed(1)+". "
-      +"పుట్ వాల్ "+X.pw+", కాల్ వాల్ "+X.cw+".";
+    return m.n+" స్పాట్ "+fm(Math.round(m.spot))+", డే ఓపెన్ నుండి "+(w.dSpot>=0?"ప్లస్ ":"మైనస్ ")+Math.abs(Math.round(w.dSpot))+" పాయింట్లు. "
+      +"నెట్ గామా "+fm(Math.round(X.tot))+" కోట్లు. "
+      +activeTF+" నిమిషాల టైమ్‌ఫ్రేమ్‌లో కాల్ వాల్ "+X.cw+" "+(w.cwStatus==="STRONGER"?"బలంగా":"బలహీనంగా")+" మారుతోంది, "
+      +"పుట్ వాల్ "+X.pw+" "+(w.pwStatus==="STRONGER"?"బలంగా":"బలహీనంగా")+" ఉంది. "
+      +"ATM కాల్ ప్రీమియం "+pr.ce.toFixed(1)+", పుట్ ప్రీమియం "+pr.pe.toFixed(1)+".";
   }
-  return m.n+" spot at "+fm(Math.round(m.spot))+", net GEX "+fm(Math.round(X.tot))+" crore, "
-    +(pos?"positive gamma pinning bias":"negative gamma expansion risk")+". "
-    +"ATM "+atmRow.K+" CE at "+pr.ce.toFixed(1)+", PE at "+pr.pe.toFixed(1)+". "
-    +(detailed&&top?"Top radar strike "+top[0].K+" score "+top[0].sc+", CE "+topPrem.ce.toFixed(1)+", PE "+topPrem.pe.toFixed(1)+". ":"")
-    +"Put wall "+X.pw+", call wall "+X.cw+", flip "+flipTxt+".";
+  return m.n+" spot "+fm(Math.round(m.spot))+", "+(w.dSpot>=0?"up ":"down ")+Math.abs(Math.round(w.dSpot))+" from session start. "
+    +"Net GEX "+fm(Math.round(X.tot))+" crore, "+(pos?"positive gamma pinning bias":"negative gamma expansion risk")+". "
+    +"Over the last "+activeTF+" minute"+(activeTF>1?"s":"")+", call wall "+w.cwShift+" is getting "+w.cwStatus.toLowerCase()+", "
+    +"put wall "+w.pwShift+" is getting "+w.pwStatus.toLowerCase()+". "
+    +"ATM CE "+pr.ce.toFixed(1)+", PE "+pr.pe.toFixed(1)+".";
 }
 
 /* canvases */
@@ -228,18 +307,12 @@ function an(){const m=A,s=m.spot,g=m.rows.map(r=>rg(m,r,s)),tot=g.reduce((t,x)=>
   const pain=m.rows.map(a=>m.rows.reduce((t,b)=>t+b.co*Math.max(0,a.K-b.K)+b.po*Math.max(0,b.K-a.K),0));
   const flip=flipOf(m,s),cw=m.rows[ci].K,pw=m.rows[pi].K,above=flip?s>flip:undefined;
   X={g,tot,mx,vm,flip,cw,pw,pcr:po/co,mp:m.rows[pain.indexOf(Math.min(...pain))].K,imb:(vc-vp)/(vc+vp||1),vt:vc+vp,nm:g.map(x=>(x[0]+x[1])/mx),c:co,p:po};
+  recordSnap(m);
   if(PV.n===m.n){
-    if(PV.pos!==tot>=0){
-      const msg=m.n+" dealers now "+(tot>=0?"LONG":"SHORT")+" gamma";
-      log("REGIME",msg,tot>=0?"g":"r");
-      speakAnchor(m.n+" switched to "+(tot>=0?"positive":"negative")+" gamma regime around "+fm(Math.round(s)));
-    }
-    if(flip&&PV.above!==undefined&&PV.above!==above){
-      log("FLIP",m.n+" spot crossed "+fm(Math.round(flip)),"a");
-      speakAnchor(m.n+" crossed gamma flip at "+fm(Math.round(flip)));
-    }
-    if(PV.cw&&PV.cw!==cw)log("WALL",m.n+" call wall moved to "+cw,"c");
-    if(PV.pw&&PV.pw!==pw)log("WALL",m.n+" put wall moved to "+pw,"c");
+    if(PV.pos!==tot>=0)log("REGIME",m.n+" dealers now "+(tot>=0?"LONG":"SHORT")+" gamma",tot>=0?"g":"r");
+    if(flip&&PV.above!==undefined&&PV.above!==above)log("FLIP",m.n+" spot crossed "+fm(Math.round(flip)),"a");
+    if(PV.cw&&PV.cw!==cw){log("WALL",m.n+" call wall shifted "+PV.cw+" → "+cw,"c");speakAnchor(m.n+" call wall shifted from "+PV.cw+" to "+cw)}
+    if(PV.pw&&PV.pw!==pw){log("WALL",m.n+" put wall shifted "+PV.pw+" → "+pw,"c");speakAnchor(m.n+" put wall shifted from "+PV.pw+" to "+pw)}
   }
   PV={n:m.n,pos:tot>=0,above,cw,pw}}
 /* scanning */
@@ -250,8 +323,7 @@ function scanRow(i,t){const m=A,r=m.rows[i],g=X.g&&X.g[i];if(!g)return;
   const a=r.sc>=62?2:r.sc<45?0:1;
   if(a!==r.act){
     if(a===2){if(R()<.2)log("VETO",m.n+" "+r.K+" "+["spread > 3","depth < size","risk cap","cooldown"][Math.floor(R()*4)],"r");
-      else{S.h++;const pr=getPrem(m,r);log("ENTRY",m.n+" "+r.K+" "+setup(i)+" score "+r.sc+" CE:"+pr.ce.toFixed(1)+" PE:"+pr.pe.toFixed(1),"g");
-        speakAnchor("Alert: "+m.n+" strike "+r.K+" hit score "+r.sc+". Call "+pr.ce.toFixed(1)+", Put "+pr.pe.toFixed(1));}}
+      else{S.h++;const pr=getPrem(m,r);log("ENTRY",m.n+" "+r.K+" "+setup(i)+" score "+r.sc+" CE:"+pr.ce.toFixed(1)+" PE:"+pr.pe.toFixed(1),"g")}}
     else if(r.act===2)log("EXIT",m.n+" "+r.K+" score "+r.sc,"a");
     r.act=a}}
 function setup(i){const g=X.g[i],r=A.rows[i];if(X.flip&&Math.abs(r.K-X.flip)<A.c.st*1.5)return"FLIP-BRK";return(Math.abs(g[0])>Math.abs(g[1])?"CALL-WALL ":"PUT-WALL ")+(X.tot>=0?"FADE":"BREAK")}
@@ -271,19 +343,20 @@ function step(){
   an()}
 /* panels */
 function insights(){
-  const m=A,pos=X.tot>=0,atmIdx=m.rows.reduce((b,r,i)=>Math.abs(r.K-m.spot)<Math.abs(m.rows[b].K-m.spot)?i:b,0);
+  const m=A,pos=X.tot>=0,w=wallReport(m,activeTF);if(!w)return;
+  const atmIdx=m.rows.reduce((b,r,i)=>Math.abs(r.K-m.spot)<Math.abs(m.rows[b].K-m.spot)?i:b,0);
   const atm=m.rows[atmIdx],pr=getPrem(m,atm);
   const blast=Math.abs(X.tot)>180&&!pos&&m.lam>=1.4;
   $("gistag").textContent=blast?"BLAST WATCH":(pos?"PIN / RANGE":"EXPANSION");
   $("gistag").style.color=blast?"var(--r)":(pos?"var(--g)":"var(--a)");
+  const sc=s=>s==="STRONGER"?"wstrong":(s==="WEAKER"?"wweak":"wflat");
   $("gins").innerHTML=
-    '<div class="ins-alert">'+(blast
-      ?'<b>GAMMA BLAST CONDITIONS:</b> Negative dealer GEX ('+fm(Math.round(X.tot))+' Cr) with elevated tick intensity λ='+m.lam.toFixed(2)+'. Expect fast directional expansion.'
-      :(pos
-        ?'<b>POSITIVE GAMMA REGIME:</b> Dealers hedge counter-trend ('+fm(Math.round(X.tot))+' Cr), favoring mean reversion between Put Wall '+X.pw+' and Call Wall '+X.cw+'.'
-        :'<b>NEGATIVE GAMMA REGIME:</b> Dealers amplify trend moves ('+fm(Math.round(X.tot))+' Cr); watch breakout/breakdown levels closely.'))+'</div>'+
-    '<div><span class="ins-pill">ATM '+atm.K+' CE ₹'+pr.ce.toFixed(2)+'</span><span class="ins-pill">ATM '+atm.K+' PE ₹'+pr.pe.toFixed(2)+'</span><span class="ins-pill">FLIP '+(X.flip?fm(Math.round(X.flip)):"N/A")+'</span><span class="ins-pill">MAX PAIN '+X.mp+'</span></div>'+
-    '<div style="color:var(--dm)">FLOW BIAS: <b>'+(X.imb>=0?"CALL AGGRESSIVE":"PUT AGGRESSIVE")+'</b> ('+(X.imb>=0?"+":"")+X.imb.toFixed(3)+') · PCR <b>'+X.pcr.toFixed(2)+'</b> · '+m.n+' LOT <b>'+m.c.lot+'</b></div>';
+    '<div class="ins-alert"><b>DAY BASELINE ('+w.baseTime+'):</b> Spot '+(w.dSpot>=0?"+":"−")+fm(Math.abs(Math.round(w.dSpot)))+' pts · Net GEX '+(w.dGex>=0?"+":"−")+fm(Math.abs(Math.round(w.dGex)))+' Cr'+(blast?' · <b style="color:var(--r)">BLAST RISK</b>':'')+'</div>'+
+    '<div class="wall-grid">'+
+      '<div class="wcard">CALL WALL ('+activeTF+'M): <b>'+w.cwShift+'</b><br><span class="'+sc(w.cwStatus)+'">● '+w.cwStatus+'</span> ('+(w.pctCW>=0?"+":"")+w.pctCW.toFixed(1)+'%)</div>'+
+      '<div class="wcard">PUT WALL ('+activeTF+'M): <b>'+w.pwShift+'</b><br><span class="'+sc(w.pwStatus)+'">● '+w.pwStatus+'</span> ('+(w.pctPW>=0?"+":"")+w.pctPW.toFixed(1)+'%)</div>'+
+    '</div>'+
+    '<div><span class="ins-pill">ATM '+atm.K+' CE ₹'+pr.ce.toFixed(2)+'</span><span class="ins-pill">ATM '+atm.K+' PE ₹'+pr.pe.toFixed(2)+'</span><span class="ins-pill">FLIP '+(X.flip?fm(Math.round(X.flip)):"N/A")+'</span><span class="ins-pill">PCR '+X.pcr.toFixed(2)+'</span></div>';
 }
 function head(){const m=A;$("lv").textContent=m.live?"● UPSTOX LIVE":"● SIMULATED";$("hsp").textContent=fm(Math.round(m.spot));$("hsc").textContent=S.n;$("hht").textContent=S.h;$("clk").textContent=hms()+" IST";
   const atmIdx=m.rows.reduce((b,r,i)=>Math.abs(r.K-m.spot)<Math.abs(m.rows[b].K-m.spot)?i:b,0);
@@ -358,7 +431,7 @@ function frame(t){const th=(t*.0008)%TAU,n=A.rows.length,cur=Math.floor(th/TAU*n
 function tick(){step();tk++;const t=performance.now();head();insights();ladder(t);flowDraw();mixDraw();intDraw();mcDraw();chans();
   $("tpt").innerHTML=TP.join("");if(tk%4===0)matrix();if(tk%6===0)mcGen()}
 /* ui */
-function pick(n){A=MS[n];pre=0;PV={};an();mcGen();matrix();insights();document.querySelectorAll("#sy button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===n));log("TARGET",n+" locked","c");speakAnchor("Switched to "+n+" at spot "+fm(Math.round(A.spot)))}
+function pick(n){A=MS[n];pre=0;PV={};an();mcGen();matrix();insights();document.querySelectorAll("#sy button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===n));log("TARGET",n+" locked","c");speakAnchor(buildCommentary(),true)}
 $("sy").innerHTML=Object.keys(MS).map(n=>'<button type="button" data-s="'+n+'" aria-pressed="'+(n==="NIFTY")+'">'+n+'</button>').join("");
 $("sy").onclick=e=>{if(e.target.dataset.s)pick(e.target.dataset.s)};
 $("mt").onclick=e=>{const td=e.target.closest("tr");if(td&&td.firstChild&&td.firstChild.tagName==="TD"){const nm=Object.keys(MS).find(k=>k.slice(0,8)===td.firstChild.textContent);if(nm)pick(nm)}};
@@ -390,7 +463,7 @@ async function load(){const st=$("st"),m=A;st.textContent="Loading "+m.n+"…";
       if(dc>0){TP.unshift('<tr class="b"><td>'+hms().slice(3)+'</td><td>'+r.K+'CE</td><td>VOL</td><td>'+Math.round(dc)+'</td><td>'+(r.lc||0).toFixed(2)+'</td></tr>');cur[r.K<spot?0:1]+=dc}
       if(dp>0){TP.unshift('<tr class="sl"><td>'+hms().slice(3)+'</td><td>'+r.K+'PE</td><td>VOL</td><td>'+Math.round(dp)+'</td><td>'+(r.lp||0).toFixed(2)+'</td></tr>');cur[r.K>spot?2:3]+=dp}});
     TP.length=Math.min(TP.length,24);
-    if(!m.live)log("LINK",m.n+" live chain loaded · expiry "+ex+" · lot "+m.c.lot,"g");
+    if(!m.live){m.base=null;m.hist=[];log("LINK",m.n+" live chain loaded · expiry "+ex+" · lot "+m.c.lot+" · baseline locked","g")}
     m.rows=rows;m.spot=spot;m.live=true;pre=0;
     st.textContent="Live · "+m.n+" · expiry "+ex+" · lot "+m.c.lot+" · "+rows.length+" strikes";$("lk").style.color="var(--g)"
   }catch(e){st.textContent="Could not load: "+e.message;log("LINK","load failed: "+e.message,"r")}}
@@ -400,8 +473,8 @@ $("go").onclick=load;setInterval(()=>{if($("au").checked&&A.live)load()},5000);
 function newBar(){VR.push([0,0,0,0]);if(VR.length>28)VR.shift()}
 for(let i=0;i<27;i++){newBar();VR[i]=[R()*30,R()*30,R()*30,R()*30]}newBar();setInterval(newBar,2500);
 fit();addEventListener("resize",fit);setTimeout(fit,400);
-an();mcGen();matrix();insights();for(let i=0;i<30;i++)MS.NIFTY.lamH.push(.6);
-["> breaching option chains","> loading 5 symbols · 25 strikes each","> radar sweep armed · scoring online"].forEach((l,i)=>setTimeout(()=>log("BOOT",l,"c"),i*350));
+an();mcGen();matrix();insights();resetAnchorTimer();for(let i=0;i<30;i++)MS.NIFTY.lamH.push(.6);
+["> breaching option chains","> loading 5 symbols · 25 strikes each","> radar sweep armed · session baseline locked"].forEach((l,i)=>setTimeout(()=>log("BOOT",l,"c"),i*350));
 setInterval(tick,250);tick();requestAnimationFrame(frame);
 </script>
 </body>
